@@ -1,0 +1,3 @@
+-keep class ir.ac.nmk.tarbiatbadani.data.local.entity.** { *; }
+-keepattributes *Annotation*
+-dontwarn org.jetbrains.annotations.**
