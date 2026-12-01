@@ -6,6 +6,7 @@
 - معماری: **MVVM + Clean Architecture** (data / domain / presentation) با **Hilt**، **Coroutines + Flow**، **Navigation Compose**
 - دیتابیس: **Room** (۱۵ جدول) — کل رابط کاربری فارسی و **راست‌به‌چپ**
 - پشتیبانی از **API 24** به بالا (minSdk 24، targetSdk 34)
+- 
 برنامه نویسی پیشرفته ۲ | برنامه‌نویس: **سیامک رویتوند غیاثوند** | **دانشگاه ملی مهارت کرج (شهید بهشتی)**
 
 ---
