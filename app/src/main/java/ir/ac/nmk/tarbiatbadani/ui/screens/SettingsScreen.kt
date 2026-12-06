@@ -25,14 +25,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Rule
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.SettingsSuggest
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -56,7 +57,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -74,41 +74,36 @@ import ir.ac.nmk.tarbiatbadani.ui.viewmodel.SettingsViewModel
 
 @Composable
 fun SettingsScreen(
-    onBack: (() -> Unit)? = null,
-    onLogout: () -> Unit,
+    onBack: () -> Unit,
     onThemeChange: (String) -> Unit,
+    onProfileChange: (String, String) -> Unit,
     onOpenAbout: () -> Unit,
     onOpenStandards: () -> Unit,
+    onOpenGroups: () -> Unit,
+    onOpenTools: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
-    var apiKey by remember(state.aiKey) { mutableStateOf(state.aiKey) }
-    var baseUrl by remember(state.aiBaseUrl) { mutableStateOf(state.aiBaseUrl) }
-    var model by remember(state.aiModel) { mutableStateOf(state.aiModel) }
-    var keyVisible by remember { mutableStateOf(false) }
-    var lockEnabled by remember(state.lockEnabled) { mutableStateOf(state.lockEnabled) }
+    val context = LocalContext.current
+    var name by remember(state.coachName) { mutableStateOf(state.coachName) }
+    var school by remember(state.schoolName) { mutableStateOf(state.schoolName) }
     var pin by remember(state.pin) { mutableStateOf(state.pin) }
-    var pendingCsv by remember { mutableStateOf<String?>(null) }
 
-    val saver = rememberLauncherForActivityResult(
+    val zipSaver = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri: Uri? -> uri?.let(viewModel::exportBackup) }
+    val zipPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? -> uri?.let(viewModel::restoreBackup) }
+    val csvSaver = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv"),
-    ) { uri: Uri? ->
-        uri?.let { target ->
-            pendingCsv?.let { csv -> writeCsv(context, target, csv) }
-        }
-        pendingCsv = null
-    }
+    ) { uri: Uri? -> uri?.let(viewModel::exportCsv) }
 
     LaunchedEffect(state.message) {
-        state.message?.let { snackbar.showSnackbar(it); viewModel.clearMessage() }
-    }
-    LaunchedEffect(state.backupCsv) {
-        state.backupCsv?.let {
-            pendingCsv = it
-            saver.launch("fitness-backup.csv")
-            viewModel.consumeBackup()
+        state.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.clearMessage()
         }
     }
 
@@ -125,17 +120,32 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                SectionCard(title = "حساب کاربری") {
-                    Text(state.name, style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        state.role.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                SectionCard(title = "مشخصات مربی") {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("نام مربی") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = school,
+                        onValueChange = { school = it },
+                        label = { Text("آموزشگاه / مدرسه") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(10.dp))
                     PrimaryButton(
-                        "خروج از حساب", onLogout,
-                        icon = Icons.Default.Logout, color = MaterialTheme.colorScheme.error,
+                        "ذخیره‌ی مشخصات",
+                        {
+                            viewModel.saveProfile(name, school)
+                            onProfileChange(name.trim(), school.trim())
+                        },
+                        icon = Icons.Default.Save,
                     )
                 }
             }
@@ -173,19 +183,16 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                         Switch(
-                            checked = lockEnabled,
-                            onCheckedChange = {
-                                lockEnabled = it
-                                viewModel.setLock(it, pin)
-                            },
+                            checked = state.lockEnabled,
+                            onCheckedChange = { enabled -> viewModel.setLock(enabled, pin) },
                         )
                     }
-                    if (lockEnabled) {
+                    if (state.lockEnabled) {
                         Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
                             value = pin,
                             onValueChange = { pin = it.filter(Char::isDigit).take(6) },
-                            label = { Text("رمز ۴ تا ۶ رقمی") },
+                            label = { Text("رمز ۴ رقمی") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             visualTransformation = PasswordVisualTransformation(),
@@ -200,118 +207,93 @@ fun SettingsScreen(
             }
 
             item {
-                SectionCard(title = "هوش مصنوعی") {
+                SectionCard(title = "داده‌ها و پشتیبان") {
                     Text(
-                        "با وارد کردن کلید API (سازگار با OpenAI) برنامه‌ی هوشمند از مدل ابری " +
-                            "گرفته می‌شود. بدون کلید، موتور آفلاین if-then فعال است.",
+                        "${state.studentCount} دانش‌آموز • ${state.classCount} کلاس • " +
+                            "${state.sessionCount} جلسه • ${state.resultCount} نتیجه‌ی آزمون",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = apiKey,
-                        onValueChange = { apiKey = it },
-                        label = { Text("کلید API") },
-                        singleLine = true,
-                        visualTransformation = if (keyVisible) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { keyVisible = !keyVisible }) {
-                                Icon(
-                                    if (keyVisible) Icons.Default.VisibilityOff
-                                    else Icons.Default.Visibility,
-                                    contentDescription = null,
-                                )
-                            }
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PrimaryButton(
+                            "پشتیبان کامل", { zipSaver.launch("tarbiat-badani-backup.zip") },
+                            Modifier.weight(1f), icon = Icons.Default.Backup,
+                        )
+                        PrimaryButton(
+                            "بازگردانی", { zipPicker.launch(arrayOf("application/zip", "application/octet-stream")) },
+                            Modifier.weight(1f), icon = Icons.Default.Restore,
+                            color = SportGreenMid,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = baseUrl, onValueChange = { baseUrl = it },
-                        label = { Text("نشانی سرویس (Base URL)") }, singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PrimaryButton(
+                            "خروجی CSV", { csvSaver.launch("tarbiat-badani-data.csv") },
+                            Modifier.weight(1f), icon = Icons.Default.Upload,
+                            color = SportOrange,
+                        )
+                        PrimaryButton(
+                            "کلاس‌ها", onOpenGroups,
+                            Modifier.weight(1f), icon = Icons.Default.Groups,
+                            color = SportGreen,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = model, onValueChange = { model = it },
-                        label = { Text("نام مدل") }, singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                    Text(
+                        "پشتیبان شامل دیتابیس و عکس‌های دانش‌آموزان است. برای بازگردانی، پس از " +
+                            "انتخاب فایل، اپ را ببندید و دوباره باز کنید.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(10.dp))
-                    PrimaryButton(
-                        "ذخیره‌ی تنظیمات مدل",
-                        { viewModel.saveAi(apiKey, baseUrl, model) },
-                        color = SportGreenMid,
-                    )
+                    if (state.pendingRestore) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "بازگردانی در انتظار بازکردن دوباره‌ی اپ است.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SportOrange,
+                        )
+                    }
                 }
             }
 
             item {
-                SectionCard(title = "پشتیبان‌گیری و داده‌ها") {
-                    PrimaryButton(
-                        "تهیه‌ی پشتیبان CSV",
-                        viewModel::prepareBackup,
-                        icon = Icons.Default.Backup,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "فایل CSV شامل پروفایل‌ها و تمام نتایج تست‌ها است و در واتساپ یا ایمیل " +
-                            "قابل ارسال است.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                            .clickable { onOpenStandards() }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Default.Rule, contentDescription = null, tint = SportGreenMid)
-                        Spacer(Modifier.size(8.dp))
-                        Text(
-                            "جداول نرم مرجع (قابل ویرایش)",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                            .clickable { onOpenAbout() }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = SportGreenMid)
-                        Spacer(Modifier.size(8.dp))
-                        Text(
-                            "درباره‌ی اپ",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                SectionCard(title = "ابزارها") {
+                    LinkRow("جداول نرم مرجع (قابل ویرایش)", Icons.Default.Rule, onOpenStandards)
+                    Spacer(Modifier.height(6.dp))
+                    LinkRow("ابزارهای بیشتر (برنامه تمرین و بانک حرکات)", Icons.Default.SettingsSuggest, onOpenTools)
+                    Spacer(Modifier.height(6.dp))
+                    LinkRow("درباره‌ی اپ", Icons.Default.Info, onOpenAbout)
                 }
             }
 
             item {
                 Text(
-                    "تربیت بدنی ملی مهارت — نسخه ۱.۰.۰",
+                    "تربیت بدنی ملی مهارت — دستیار آفلاین مربی • نسخه ۱.۰.۱",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun LinkRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = SportGreenMid)
+        Spacer(Modifier.size(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
 
@@ -340,27 +322,41 @@ fun AboutScreen(onBack: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        "تربیت بدنی ملی مهارت",
+                        "دستیار آفلاین مربی",
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        "آمادگی جسمانی و ارزیابی ورزشی",
+                        "حضور و غیاب و آزمون آمادگی جسمانی",
                         style = MaterialTheme.typography.bodySmall,
                         color = SportMint,
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "نسخه ۱.۰.۰",
+                        "نسخه ۱.۰.۱ • بدون اینترنت",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.8f),
                     )
                 }
             }
             item {
+                SectionCard(title = "دو کار اصلی این اپ") {
+                    Text(
+                        "۱) حضور و غیاب سریع کل کلاس؛ همه از پیش «حاضر» هستند و فقط " +
+                            "استثناها را لمس می‌کنید.\n" +
+                            "۲) آزمون کلاسی؛ نتیجه‌ی هر دانش‌آموز را یک‌جا وارد می‌کنید و " +
+                            "کارنامه و رتبه‌بندی می‌گیرید.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            item {
                 SectionCard(title = "شناسنامه") {
-                    Text("مربی: حسین امیری", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "برنامه‌نویسی پیشرفته ۲",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     Text(
                         "برنامه‌نویس: سیامک رویتوند غیاثوند",
                         style = MaterialTheme.typography.bodyMedium,
@@ -373,29 +369,19 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
             item {
-                SectionCard(title = "امکانات اپ") {
-                    listOf(
-                        "پروفایل کامل ورزشکار با BMI و سن شمسی خودکار",
-                        "هشت تست استاندارد آمادگی جسمانی با نمودار پیشرفت و کارنامه",
-                        "بانک حرکات با دسته‌بندی، جستجو و ویدئو",
-                        "برنامه‌ی تمرینی فردی و گروهی با ست، تکرار، استراحت و شدت",
-                        "کلاس و گروه، حضور و غیاب سریع و گزارش ماهانه",
-                        "سلامت، آسیب و محدودیت حرکتی با هشدار تمرین متضاد",
-                        "گزارش فردی و گروهی، پروفایل راداری و خروجی PDF/CSV",
-                        "تولید برنامه و تحلیل پیشرفت با هوش مصنوعی و حالت آفلاین",
-                    ).forEach {
-                        Text(
-                            "• $it",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(vertical = 2.dp),
-                        )
-                    }
+                SectionCard(title = "حریم خصوصی") {
+                    Text(
+                        "این اپ هیچ مجوز اینترنتی ندارد؛ همه‌ی داده‌های دانش‌آموزان روی همین " +
+                            "گوشی می‌ماند. برای جابه‌جایی یا نگه‌داری، از پشتیبان ZIP استفاده کنید.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             item {
                 Text(
-                    "اطلاعات سلامت و آسیب فقط برای مربی همان گروه قابل دسترسی است. " +
-                        "داده‌ها به صورت محلی و رمزنگاری‌شده نگهداری می‌شوند.",
+                    "ایده‌های تجربه‌ی کاربری از پروژه‌ی متن‌باز GymMane الهام گرفته شده است " +
+                        "(بدون استفاده از کد یا تصاویر آن).",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -413,9 +399,9 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
 
     fun tryBiometric() {
         val manager = BiometricManager.from(context)
-        val allowed = BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        if (manager.canAuthenticate(allowed) != BiometricManager.BIOMETRIC_SUCCESS || activity == null) {
+        if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) !=
+            BiometricManager.BIOMETRIC_SUCCESS || activity == null
+        ) {
             error = "اثر انگشت روی این دستگاه فعال نیست."
             return
         }
@@ -462,7 +448,7 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "برای ورود رمز عبور را وارد کنید یا از اثر انگشت استفاده کنید.",
+                "برای ورود رمز را وارد کنید یا از اثر انگشت استفاده کنید.",
                 style = MaterialTheme.typography.labelMedium,
                 color = SportMint,
                 textAlign = TextAlign.Center,
@@ -503,14 +489,6 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
                 Spacer(Modifier.size(6.dp))
                 Text("ورود با اثر انگشت", color = Color.White)
             }
-        }
-    }
-}
-
-private fun writeCsv(context: Context, uri: Uri, csv: String) {
-    runCatching {
-        context.contentResolver.openOutputStream(uri)?.use {
-            it.write(csv.toByteArray(Charsets.UTF_8))
         }
     }
 }

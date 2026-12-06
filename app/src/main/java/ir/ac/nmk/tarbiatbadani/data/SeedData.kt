@@ -53,18 +53,6 @@ class SeedData @Inject constructor(private val db: AppDatabase) {
                 email = "coach@nmk.ac.ir", role = Role.COACH,
             ),
         )
-        val athleteUserId = db.userDao().insert(
-            UserEntity(
-                fullName = "علی رضایی", phone = "09351234567",
-                email = "ali@nmk.ac.ir", role = Role.ATHLETE,
-            ),
-        )
-        db.userDao().insert(
-            UserEntity(
-                fullName = "محمد رضایی", phone = "09121112233",
-                email = "parent@nmk.ac.ir", role = Role.PARENT,
-            ),
-        )
 
         val football = db.groupDao().insert(
             GroupEntity(
@@ -89,7 +77,7 @@ class SeedData @Inject constructor(private val db: AppDatabase) {
                 sport = "فوتبال", fitnessLevel = "متوسط",
                 sportsHistory = "سه سال تمرین در تیم مدرسه", goals = "افزایش سرعت, آمادگی برای مسابقه",
                 guardianName = "محمد رضایی", guardianPhone = "09121112233",
-                groupId = football, userId = athleteUserId,
+                groupId = football, userId = null,
                 personalRecords = "دوی ۴۰ متر: ۷.۱ ثانیه",
             ),
             ProfileEntity(

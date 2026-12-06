@@ -37,6 +37,7 @@ import javax.inject.Singleton
 class FitnessRepository @Inject constructor(
     private val db: AppDatabase,
     private val settings: SettingsStore,
+    private val widgetStore: WidgetStore,
 ) {
     private val userDao = db.userDao()
     private val profileDao = db.profileDao()
@@ -394,6 +395,62 @@ class FitnessRepository @Inject constructor(
         }
     }
 
+    /** ذخیره‌ی گروهی یک جلسه‌ی حضور و غیاب (کل کلاس با یک دکمه) */
+    suspend fun saveSession(
+        groupId: Long,
+        date: String,
+        statuses: Map<Long, Pair<AttendanceStatus, String>>,
+    ) {
+        attendanceDao.deleteForDate(groupId, date)
+        statuses.forEach { (profileId, item) ->
+            attendanceDao.insert(
+                AttendanceEntity(
+                    groupId = groupId, profileId = profileId, dateJalali = date,
+                    status = item.first, reason = item.second,
+                ),
+            )
+        }
+        settings.lastGroupId = groupId
+        val group = groupDao.getById(groupId)
+        val present = statuses.values.count {
+            it.first == AttendanceStatus.PRESENT || it.first == AttendanceStatus.LATE
+        }
+        widgetStore.update(
+            className = group?.name ?: "کلاس",
+            date = date,
+            present = present,
+            total = statuses.size,
+        )
+    }
+
+    suspend fun sessionDates(groupId: Long): List<String> = attendanceDao.dates(groupId)
+
+    suspend fun sessionRecords(groupId: Long, date: String): List<AttendanceEntity> =
+        attendanceDao.forDate(groupId, date)
+
+    suspend fun sessionCount(groupId: Long): Int = attendanceDao.sessionCount(groupId)
+
+    suspend fun deleteSession(groupId: Long, date: String) {
+        attendanceDao.deleteForDate(groupId, date)
+        widgetStore.update("", "", 0, 0)
+    }
+
+    suspend fun lastSessionDate(groupId: Long): String? = attendanceDao.dates(groupId).firstOrNull()
+
+    /** زنجیره‌ی حضور پیاپی دانش‌آموز (تعداد جلسه‌های حاضر/تأخیر پشت سر هم) */
+    suspend fun streak(profileId: Long): Int {
+        val rows = attendanceDao.forProfile(profileId).sortedByDescending { it.dateJalali }
+        var streak = 0
+        for (row in rows) {
+            when (row.status) {
+                AttendanceStatus.PRESENT, AttendanceStatus.LATE -> streak++
+                AttendanceStatus.EXCUSED -> Unit
+                AttendanceStatus.ABSENT -> break
+            }
+        }
+        return streak
+    }
+
     suspend fun savePerformance(attendanceId: Long, score: Int, note: String) {
         val existing = attendanceDao.getById(attendanceId) ?: return
         attendanceDao.update(existing.copy(performanceScore = score, performanceNote = note))
@@ -446,4 +503,6 @@ class FitnessRepository @Inject constructor(
     suspend fun deleteReport(id: Long) = reportDao.deleteById(id)
 
     suspend fun allResultsOnce(): List<TestResultEntity> = testDao.allResults()
+
+    suspend fun allAttendanceOnce(): List<AttendanceEntity> = attendanceDao.all()
 }

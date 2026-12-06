@@ -231,6 +231,9 @@ class ReportExporter @Inject constructor(@ApplicationContext private val context
         return y + layout.height
     }
 
+    /** پوشه‌ی خروجی‌های قابل اشتراک‌گذاری */
+    fun shareDir(): File = exportsDir
+
     fun summaryPdf(title: String, sections: List<Pair<String, String>>): File {
         val file = File(exportsDir, "report-${System.currentTimeMillis()}.pdf")
         val document = PdfDocument()
@@ -252,7 +255,7 @@ class ReportExporter @Inject constructor(@ApplicationContext private val context
             y = paragraph(canvas, body, 36, y + 4, 523, paint, 11f, Color.DKGRAY, false)
             y += 14
         }
-        paragraph(canvas, "مربی: حسین امیری | برنامه‌نویس: سیامک رویتوند غیاثوند — دانشگاه ملی مهارت کرج",
+        paragraph(canvas, "برنامه‌نویسی پیشرفته ۲ | برنامه‌نویس: سیامک رویتوند غیاثوند — دانشگاه ملی مهارت کرج",
             36, 790, 523, paint, 8f, Color.GRAY, false)
         document.finishPage(page)
         FileOutputStream(file).use { document.writeTo(it) }

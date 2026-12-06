@@ -57,6 +57,23 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         get() = prefs.getBoolean("onboarding_done", false)
         set(value) = prefs.edit().putBoolean("onboarding_done", value).apply()
 
+    // ---- راه‌اندازی آفلاین مربی (بدون حساب کاربری) ----
+    var setupDone: Boolean
+        get() = prefs.getBoolean("setup_done", false)
+        set(value) = prefs.edit().putBoolean("setup_done", value).apply()
+
+    var coachName: String
+        get() = prefs.getString("coach_name", "") ?: ""
+        set(value) = prefs.edit().putString("coach_name", value).apply()
+
+    var schoolName: String
+        get() = prefs.getString("school_name", "") ?: ""
+        set(value) = prefs.edit().putString("school_name", value).apply()
+
+    var lastGroupId: Long
+        get() = prefs.getLong("last_group_id", 0L)
+        set(value) = prefs.edit().putLong("last_group_id", value).apply()
+
     var themeMode: String
         get() = prefs.getString("theme_mode", "system") ?: "system"
         set(value) = prefs.edit().putString("theme_mode", value).apply()

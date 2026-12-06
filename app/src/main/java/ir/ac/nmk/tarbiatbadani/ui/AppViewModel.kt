@@ -3,10 +3,8 @@ package ir.ac.nmk.tarbiatbadani.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.ac.nmk.tarbiatbadani.data.FitnessRepository
 import ir.ac.nmk.tarbiatbadani.data.SeedData
 import ir.ac.nmk.tarbiatbadani.data.SettingsStore
-import ir.ac.nmk.tarbiatbadani.domain.model.Role
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,13 +13,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** وضعیت کلی اپ: مربی تنها کاربر است و هیچ ورودی حساب کاربری وجود ندارد. */
 data class AppState(
     val loading: Boolean = true,
-    val loggedIn: Boolean = false,
-    val onboardingDone: Boolean = false,
-    val role: Role = Role.COACH,
-    val name: String = "",
-    val linkedProfileId: Long = 0L,
+    val setupDone: Boolean = false,
+    val coachName: String = "",
+    val schoolName: String = "",
     val themeMode: String = "system",
     val locked: Boolean = false,
     val pin: String = "",
@@ -29,7 +26,6 @@ data class AppState(
 
 @HiltViewModel
 class AppViewModel @Inject constructor(
-    private val repository: FitnessRepository,
     private val settings: SettingsStore,
     private val seedData: SeedData,
 ) : ViewModel() {
@@ -39,15 +35,9 @@ class AppViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            // داده‌ی نمونه در اولین اجرا درج می‌شود
-            seedData.seedIfEmpty()
-            // اتصال خودکار پروفایل فرزند برای نقش والد
-            if (settings.role == Role.PARENT && settings.linkedProfileId == 0L) {
-                repository.profileForGuardian(settings.userPhone)?.let {
-                    settings.linkedProfileId = it.id
-                }
-            }
-            delay(900)
+            // در اولین اجرا فقط دادهٔ کلاس و دانش‌آموزان نمونه درج می‌شود
+            runCatching { seedData.seedIfEmpty() }
+            delay(600)
             refresh()
         }
     }
@@ -56,44 +46,52 @@ class AppViewModel @Inject constructor(
         _state.update {
             it.copy(
                 loading = false,
-                loggedIn = repository.isLoggedIn(),
-                onboardingDone = settings.onboardingDone,
-                role = settings.role,
-                name = settings.userName,
-                linkedProfileId = settings.linkedProfileId,
+                setupDone = settings.setupDone,
+                coachName = settings.coachName,
+                schoolName = settings.schoolName,
                 themeMode = settings.themeMode,
-                locked = settings.appLockEnabled && repository.isLoggedIn(),
+                locked = settings.appLockEnabled && settings.pin.isNotBlank(),
                 pin = settings.pin,
             )
         }
     }
 
-    fun completeOnboarding() {
-        settings.onboardingDone = true
-        _state.update { it.copy(onboardingDone = true) }
-    }
-
-    fun logout() {
-        repository.logout()
+    /** پایان راه‌اندازی اولیه: نام مربی، نام آموزشگاه و رمز اختیاری */
+    fun completeSetup(name: String, school: String, pin: String) {
+        settings.coachName = name.trim()
+        settings.schoolName = school.trim()
+        if (pin.isNotBlank()) {
+            settings.pin = pin
+            settings.appLockEnabled = true
+        }
+        settings.setupDone = true
         _state.update {
             it.copy(
-                loggedIn = false, name = "", linkedProfileId = 0L, locked = false,
-                role = Role.COACH,
+                setupDone = true,
+                coachName = settings.coachName,
+                schoolName = settings.schoolName,
+                locked = false,
+                pin = settings.pin,
             )
         }
     }
 
-    fun unlock() {
-        _state.update { it.copy(locked = false) }
+    fun updateProfile(name: String, school: String) {
+        settings.coachName = name.trim()
+        settings.schoolName = school.trim()
+        _state.update { it.copy(coachName = settings.coachName, schoolName = settings.schoolName) }
     }
+
+    fun unlock() = _state.update { it.copy(locked = false) }
 
     fun setThemeMode(mode: String) {
         settings.themeMode = mode
         _state.update { it.copy(themeMode = mode) }
     }
 
-    fun updateLock(enabled: Boolean) {
+    fun updateLock(enabled: Boolean, pin: String) {
         settings.appLockEnabled = enabled
-        _state.update { it.copy(locked = false) }
+        settings.pin = pin
+        _state.update { it.copy(locked = false, pin = pin) }
     }
 }

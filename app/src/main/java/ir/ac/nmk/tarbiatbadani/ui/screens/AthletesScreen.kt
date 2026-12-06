@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,9 +54,9 @@ import ir.ac.nmk.tarbiatbadani.ui.theme.SportMint
 import ir.ac.nmk.tarbiatbadani.ui.viewmodel.AthletesViewModel
 
 @Composable
-fun AthletesScreen(
-    onOpenAthlete: (Long) -> Unit,
-    onAddAthlete: () -> Unit,
+fun StudentsScreen(
+    onOpenStudent: (Long) -> Unit,
+    onAddStudent: () -> Unit,
     viewModel: AthletesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -61,16 +64,16 @@ fun AthletesScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { AppTopBar("ورزشکاران و دانش‌آموزان") },
+        topBar = { AppTopBar("دانش‌آموزان") },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = onAddAthlete,
+                onClick = onAddStudent,
                 containerColor = SportGreen,
-                contentColor = androidx.compose.ui.graphics.Color.White,
+                contentColor = Color.White,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
-                Text("ورزشکار جدید")
+                Text("دانش‌آموز جدید")
             }
         },
     ) { padding ->
@@ -80,7 +83,7 @@ fun AthletesScreen(
                     value = state.query,
                     onValueChange = viewModel::setQuery,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("جستجوی نام، رشته یا شماره تماس") },
+                    placeholder = { Text("جستجوی نام یا شماره تماس") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
@@ -107,14 +110,13 @@ fun AthletesScreen(
                 val filtered = state.profiles.filter { profile ->
                     (state.query.isBlank() ||
                         profile.fullName.contains(state.query, ignoreCase = true) ||
-                        profile.sport.contains(state.query, ignoreCase = true) ||
                         profile.phone.contains(state.query)) &&
                         (state.groupFilter == null || profile.groupId == state.groupFilter)
                 }
                 if (filtered.isEmpty()) {
                     EmptyState(
-                        Icons.Default.Person, "ورزشکاری یافت نشد",
-                        "برای افزودن ورزشکار جدید از دکمه‌ی پایین صفحه استفاده کنید.",
+                        Icons.Default.Person, "دانش‌آموزی یافت نشد",
+                        "با دکمه‌ی پایین صفحه دانش‌آموز جدید اضافه کنید.",
                     )
                 } else {
                     LazyColumn(
@@ -122,11 +124,11 @@ fun AthletesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(filtered, key = { it.id }) { profile ->
-                            AthleteRow(
+                            StudentRow(
                                 profile = profile,
                                 overall = state.overalls[profile.id] ?: 0,
                                 groupName = state.groups.firstOrNull { it.id == profile.groupId }?.name,
-                                onClick = { onOpenAthlete(profile.id) },
+                                onClick = { onOpenStudent(profile.id) },
                                 onDelete = { confirmDelete = profile },
                             )
                         }
@@ -137,32 +139,30 @@ fun AthletesScreen(
     }
 
     confirmDelete?.let { profile ->
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("حذف پروفایل") },
+            title = { Text("حذف دانش‌آموز") },
             text = {
                 Text(
-                    "آیا از حذف «${profile.fullName}» همراه با تمام نتایج تست، حضور و غیاب و " +
-                        "اطلاعات سلامت مطمئن هستید؟ این عمل قابل بازگشت نیست.",
+                    "آیا «${profile.fullName}» همراه با نتایج آزمون، حضور و غیاب و یادداشت‌های " +
+                        "سلامت حذف شود؟ این عمل قابل بازگشت نیست.",
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                TextButton(onClick = {
                     viewModel.delete(profile.id)
                     confirmDelete = null
                 }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmDelete = null }) {
-                    Text("انصراف")
-                }
+                TextButton(onClick = { confirmDelete = null }) { Text("انصراف") }
             },
         )
     }
 }
 
 @Composable
-private fun AthleteRow(
+private fun StudentRow(
     profile: ProfileEntity,
     overall: Int,
     groupName: String?,
@@ -194,8 +194,8 @@ private fun AthleteRow(
         Column(Modifier.weight(1f)) {
             Text(profile.fullName, style = MaterialTheme.typography.titleSmall)
             Text(
-                "${profile.sport} • ${JalaliDate.age(profile.birthDateJalali)} سال" +
-                    (groupName?.let { " • $it" } ?: ""),
+                "${JalaliDate.age(profile.birthDateJalali)} سال" +
+                    (groupName?.let { " • $it" } ?: " • بدون کلاس"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -51,6 +51,18 @@ interface AttendanceDao {
     @Query("SELECT * FROM attendance ORDER BY dateJalali DESC")
     suspend fun all(): List<AttendanceEntity>
 
+    @Query("DELETE FROM attendance WHERE groupId = :groupId AND dateJalali = :date")
+    suspend fun deleteForDate(groupId: Long, date: String)
+
+    @Query(
+        "SELECT DISTINCT dateJalali FROM attendance WHERE groupId = :groupId " +
+            "ORDER BY dateJalali DESC",
+    )
+    suspend fun dates(groupId: Long): List<String>
+
+    @Query("SELECT COUNT(DISTINCT dateJalali) FROM attendance WHERE groupId = :groupId")
+    suspend fun sessionCount(groupId: Long): Int
+
     @Query("SELECT COUNT(*) FROM attendance")
     suspend fun count(): Int
 }
