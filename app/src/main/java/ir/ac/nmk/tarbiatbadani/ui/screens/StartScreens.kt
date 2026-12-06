@@ -34,7 +34,10 @@ fun SplashScreen() {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(SportGreen, SportGreenMid, Color(0xFF1F8A63)),
+                    listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary,
+                    ),
                 ),
             ),
         contentAlignment = Alignment.Center,
@@ -43,34 +46,40 @@ fun SplashScreen() {
             Box(
                 Modifier
                     .size(108.dp)
-                    .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(32.dp)),
+                    .background(
+                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f),
+                        RoundedCornerShape(32.dp),
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.Default.FitnessCenter, contentDescription = null,
-                    tint = SportOrange, modifier = Modifier.size(56.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(56.dp),
                 )
             }
             Spacer(Modifier.height(20.dp))
             Text(
                 "تربیت بدنی ملی مهارت",
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 "دستیار آفلاین مربی — حضور و غیاب و آزمون",
                 style = MaterialTheme.typography.bodyMedium,
-                color = SportMint,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
             )
             Spacer(Modifier.height(28.dp))
-            CircularProgressIndicator(color = SportOrange, strokeWidth = 3.dp)
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 3.dp,
+            )
         }
         Text(
             "دانشگاه ملی مهارت کرج (شهید بهشتی)",
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.75f),
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 32.dp),

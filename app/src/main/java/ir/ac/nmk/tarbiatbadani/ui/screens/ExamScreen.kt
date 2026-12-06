@@ -58,6 +58,7 @@ import ir.ac.nmk.tarbiatbadani.domain.model.JalaliDate
 import ir.ac.nmk.tarbiatbadani.ui.components.AppTopBar
 import ir.ac.nmk.tarbiatbadani.ui.components.ChoiceChips
 import ir.ac.nmk.tarbiatbadani.ui.components.EmptyState
+import ir.ac.nmk.tarbiatbadani.ui.components.JalaliDateField
 import ir.ac.nmk.tarbiatbadani.ui.components.LoadingBox
 import ir.ac.nmk.tarbiatbadani.ui.components.RatingBadge
 import ir.ac.nmk.tarbiatbadani.ui.components.SectionCard
@@ -192,13 +193,10 @@ fun ExamScreen(viewModel: ExamViewModel = hiltViewModel()) {
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
+                    JalaliDateField(
+                        label = "تاریخ آزمون (شمسی)",
                         value = state.date,
                         onValueChange = viewModel::setDate,
-                        label = { Text("تاریخ آزمون (شمسی)") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (state.spec.methodology.isNotBlank()) {
                         Spacer(Modifier.height(8.dp))

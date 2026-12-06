@@ -52,6 +52,7 @@ import ir.ac.nmk.tarbiatbadani.domain.model.JalaliDate
 import ir.ac.nmk.tarbiatbadani.ui.components.AppTopBar
 import ir.ac.nmk.tarbiatbadani.ui.components.ChoiceChips
 import ir.ac.nmk.tarbiatbadani.ui.components.EmptyState
+import ir.ac.nmk.tarbiatbadani.ui.components.JalaliDateField
 import ir.ac.nmk.tarbiatbadani.ui.components.LoadingBox
 import ir.ac.nmk.tarbiatbadani.ui.components.SectionCard
 import ir.ac.nmk.tarbiatbadani.ui.components.StatCard
@@ -185,12 +186,10 @@ fun HomeScreen(
             item {
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
+                        JalaliDateField(
+                            label = "تاریخ جلسه (شمسی)",
                             value = state.date,
                             onValueChange = viewModel::setDate,
-                            label = { Text("تاریخ جلسه (شمسی)") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.size(8.dp))
@@ -402,10 +401,14 @@ private fun MemberRow(
     onReason: () -> Unit,
 ) {
     val (bg, fg) = when (status) {
-        AttendanceStatus.PRESENT -> SportMint to SportGreen
-        AttendanceStatus.LATE -> Color(0xFFFDECC8) to Color(0xFF7A5200)
-        AttendanceStatus.EXCUSED -> Color(0xFFD9EDF7) to Color(0xFF1B5E7E)
-        AttendanceStatus.ABSENT -> Color(0xFFFBE0E0) to SportRed
+        AttendanceStatus.PRESENT ->
+            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        AttendanceStatus.LATE ->
+            MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        AttendanceStatus.EXCUSED ->
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        AttendanceStatus.ABSENT ->
+            MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
     Row(
         Modifier

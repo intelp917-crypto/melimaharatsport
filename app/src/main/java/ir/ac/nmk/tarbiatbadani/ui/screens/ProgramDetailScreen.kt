@@ -87,8 +87,8 @@ fun ProgramDetailScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { addingDay = 1 },
-                containerColor = SportGreen,
-                contentColor = androidx.compose.ui.graphics.Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.size(6.dp))

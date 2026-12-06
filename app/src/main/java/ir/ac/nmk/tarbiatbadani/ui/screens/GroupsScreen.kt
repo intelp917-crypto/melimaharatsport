@@ -76,8 +76,8 @@ fun GroupsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { creating = true },
-                containerColor = SportGreen,
-                contentColor = androidx.compose.ui.graphics.Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.size(6.dp))

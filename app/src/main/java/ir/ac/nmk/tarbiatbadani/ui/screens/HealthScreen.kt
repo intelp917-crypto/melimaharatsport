@@ -54,6 +54,7 @@ import ir.ac.nmk.tarbiatbadani.domain.model.JalaliDate
 import ir.ac.nmk.tarbiatbadani.ui.components.AppTopBar
 import ir.ac.nmk.tarbiatbadani.ui.components.ChoiceChips
 import ir.ac.nmk.tarbiatbadani.ui.components.EmptyState
+import ir.ac.nmk.tarbiatbadani.ui.components.JalaliDateField
 import ir.ac.nmk.tarbiatbadani.ui.components.LoadingBox
 import ir.ac.nmk.tarbiatbadani.ui.components.PrimaryButton
 import ir.ac.nmk.tarbiatbadani.ui.components.SectionCard
@@ -96,8 +97,8 @@ fun HealthScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { adding = true },
-                containerColor = SportGreen,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
@@ -399,10 +400,10 @@ private fun AddInjuryDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = restUntil, onValueChange = { restUntil = it },
-                    label = { Text("استراحت تا تاریخ") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                JalaliDateField(
+                    label = "استراحت تا تاریخ",
+                    value = restUntil,
+                    onValueChange = { restUntil = it },
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

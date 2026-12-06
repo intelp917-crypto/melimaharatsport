@@ -68,8 +68,8 @@ fun StudentsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddStudent,
-                containerColor = SportGreen,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.size(6.dp))

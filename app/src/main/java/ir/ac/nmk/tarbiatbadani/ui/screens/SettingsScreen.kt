@@ -315,7 +315,12 @@ fun AboutScreen(onBack: () -> Unit) {
                     Modifier
                         .fillMaxWidth()
                         .background(
-                            Brush.linearGradient(listOf(SportGreen, SportGreenMid)),
+                            Brush.linearGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.secondary,
+                                ),
+                            ),
                             RoundedCornerShape(24.dp),
                         )
                         .padding(22.dp),
@@ -324,19 +329,19 @@ fun AboutScreen(onBack: () -> Unit) {
                     Text(
                         "دستیار آفلاین مربی",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         "حضور و غیاب و آزمون آمادگی جسمانی",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SportMint,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "نسخه ۱.۰.۱ • بدون اینترنت",
+                        "نسخه ۱.۱.۱ • بدون اینترنت",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                     )
                 }
             }
@@ -426,7 +431,14 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(SportGreen, SportGreenMid))),
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary,
+                    ),
+                ),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -437,20 +449,20 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
         ) {
             Icon(
                 Icons.Default.Lock, contentDescription = null,
-                tint = SportOrange, modifier = Modifier.size(52.dp),
+                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(52.dp),
             )
             Spacer(Modifier.height(12.dp))
             Text(
                 "برنامه قفل است",
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 "برای ورود رمز را وارد کنید یا از اثر انگشت استفاده کنید.",
                 style = MaterialTheme.typography.labelMedium,
-                color = SportMint,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(20.dp))
@@ -472,7 +484,13 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
                 Text(
                     error!!,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFFFC9C9),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier
+                        .background(
+                            MaterialTheme.colorScheme.errorContainer,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
             Spacer(Modifier.height(14.dp))
@@ -485,9 +503,15 @@ fun LockScreen(pin: String, onUnlock: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             TextButton(onClick = { tryBiometric() }) {
-                Icon(Icons.Default.Fingerprint, contentDescription = null, tint = Color.White)
+                Icon(
+                    Icons.Default.Fingerprint, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
                 Spacer(Modifier.size(6.dp))
-                Text("ورود با اثر انگشت", color = Color.White)
+                Text(
+                    "ورود با اثر انگشت",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             }
         }
     }

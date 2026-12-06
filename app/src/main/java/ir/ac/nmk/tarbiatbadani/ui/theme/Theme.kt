@@ -36,15 +36,34 @@ val ArenaDarkCanvas = Color(0xFF080A12)
 val ArenaDarkSurface = Color(0xFF11141F)
 val ArenaDanger = Color(0xFFBE2F2F)
 
-// ---- سازگاری با کدهای قدیمی: نام‌های قبلی به پالت جدید نگاشت می‌شوند ----
-val SportGreen = ArenaCobaltDeep
-val SportGreenMid = ArenaCobalt
-val SportMint = ArenaPeriwinkle
-val SportMintSoft = ArenaPeriwinkleSoft
-val SportBlue = ArenaTeal
-val SportOrange = ArenaAmber
-val SportRed = ArenaDanger
-val SurfaceSoft = ArenaCanvas
+/*
+ * نام‌های قدیمی حالا «معنایی» هستند و از تم خوانده می‌شوند؛
+ * بنابراین هر صفحه‌ای که از این توکن‌ها استفاده می‌کند در تم روشن و تاریک
+ * خودکار رنگ درست و خوانا می‌گیرد.
+ */
+val SportGreen: Color
+    @Composable get() = MaterialTheme.colorScheme.onPrimaryContainer
+
+val SportGreenMid: Color
+    @Composable get() = MaterialTheme.colorScheme.primary
+
+val SportMint: Color
+    @Composable get() = MaterialTheme.colorScheme.primaryContainer
+
+val SportMintSoft: Color
+    @Composable get() = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+
+val SportBlue: Color
+    @Composable get() = MaterialTheme.colorScheme.secondary
+
+val SportOrange: Color
+    @Composable get() = MaterialTheme.colorScheme.tertiary
+
+val SportRed: Color
+    @Composable get() = MaterialTheme.colorScheme.error
+
+val SurfaceSoft: Color
+    @Composable get() = MaterialTheme.colorScheme.background
 
 private val LightColors = lightColorScheme(
     primary = ArenaCobalt,

@@ -44,6 +44,7 @@ fun LineChart(
     }
     val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val dotColor = MaterialTheme.colorScheme.surface
     Canvas(
         modifier
             .fillMaxWidth()
@@ -89,7 +90,7 @@ fun LineChart(
         points.indices.forEach { index ->
             val offset = pointAt(index)
             drawCircle(color, radius = 5f, center = offset)
-            drawCircle(Color.White, radius = 2f, center = offset)
+            drawCircle(dotColor, radius = 2f, center = offset)
         }
         drawLine(
             gridColor, Offset(leftPad, size.height - bottomPad),
@@ -174,6 +175,7 @@ fun RadarChart(
     }
     val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val accent = SportOrange
     Canvas(
         modifier
             .fillMaxWidth()
@@ -228,7 +230,7 @@ fun RadarChart(
         }
         for (i in 0 until count) {
             val ratio = (values.getOrElse(i) { 0 } / 100f).coerceIn(0f, 1f)
-            drawCircle(SportOrange, 5f, vertex(i, ratio))
+            drawCircle(accent, 5f, vertex(i, ratio))
             val labelVertex = vertex(i, 1.22f)
             drawContext.canvas.nativeCanvas.drawText(
                 labels[i], labelVertex.x, labelVertex.y + 10f, labelPaint,

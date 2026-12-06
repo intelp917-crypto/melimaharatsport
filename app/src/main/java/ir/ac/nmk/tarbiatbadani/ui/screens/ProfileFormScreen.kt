@@ -49,6 +49,7 @@ import ir.ac.nmk.tarbiatbadani.domain.model.sportOptions
 import ir.ac.nmk.tarbiatbadani.ui.components.AppField
 import ir.ac.nmk.tarbiatbadani.ui.components.AppTopBar
 import ir.ac.nmk.tarbiatbadani.ui.components.ChoiceChips
+import ir.ac.nmk.tarbiatbadani.ui.components.JalaliDateField
 import ir.ac.nmk.tarbiatbadani.ui.components.PrimaryButton
 import ir.ac.nmk.tarbiatbadani.ui.components.SectionCard
 import ir.ac.nmk.tarbiatbadani.ui.viewmodel.ProfileFormViewModel
@@ -164,9 +165,10 @@ fun ProfileFormScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        AppField(
-                            "تاریخ تولد (شمسی)", state.birthDate, viewModel::setBirthDate,
-                            placeholder = "۱۳۹۰/۰۵/۱۲",
+                        JalaliDateField(
+                            label = "تاریخ تولد (شمسی)",
+                            value = state.birthDate,
+                            onValueChange = viewModel::setBirthDate,
                             error = state.errors["birthDate"],
                             modifier = Modifier.weight(1f),
                         )

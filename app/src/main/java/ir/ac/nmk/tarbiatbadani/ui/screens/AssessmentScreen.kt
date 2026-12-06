@@ -52,6 +52,7 @@ import ir.ac.nmk.tarbiatbadani.domain.model.TestType
 import ir.ac.nmk.tarbiatbadani.ui.components.AppTopBar
 import ir.ac.nmk.tarbiatbadani.ui.components.ChoiceChips
 import ir.ac.nmk.tarbiatbadani.ui.components.EmptyState
+import ir.ac.nmk.tarbiatbadani.ui.components.JalaliDateField
 import ir.ac.nmk.tarbiatbadani.ui.components.LineChart
 import ir.ac.nmk.tarbiatbadani.ui.components.ChartPoint
 import ir.ac.nmk.tarbiatbadani.ui.components.LoadingBox
@@ -147,20 +148,23 @@ fun AssessmentScreen(
                         }
                         Box(
                             Modifier
-                                .background(SportGreen, RoundedCornerShape(20.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.primary,
+                                    RoundedCornerShape(20.dp),
+                                )
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "${state.overall}",
                                     style = MaterialTheme.typography.headlineSmall,
-                                    color = androidx.compose.ui.graphics.Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
                                     "از ۱۰۰",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = androidx.compose.ui.graphics.Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                         }
@@ -436,13 +440,10 @@ private fun AddResultDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                JalaliDateField(
+                    label = "تاریخ آزمون (شمسی)",
                     value = date,
                     onValueChange = { date = it },
-                    label = { Text("تاریخ آزمون (شمسی)") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
