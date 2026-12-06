@@ -1,5 +1,6 @@
 package ir.ac.nmk.tarbiatbadani.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -16,6 +17,7 @@ import ir.ac.nmk.tarbiatbadani.data.local.dao.TestDao
 import ir.ac.nmk.tarbiatbadani.data.local.dao.UserDao
 import ir.ac.nmk.tarbiatbadani.data.local.entity.AttendanceEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.AthleteGroupEntity
+import ir.ac.nmk.tarbiatbadani.data.local.entity.CustomTestEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.ExerciseEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.GroupEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.GuardianEntity
@@ -41,6 +43,7 @@ import ir.ac.nmk.tarbiatbadani.data.local.entity.WorkoutProgramEntity
         TestResultEntity::class,
         StandardEntity::class,
         ExerciseEntity::class,
+        CustomTestEntity::class,
         WorkoutProgramEntity::class,
         ProgramItemEntity::class,
         AttendanceEntity::class,
@@ -48,7 +51,8 @@ import ir.ac.nmk.tarbiatbadani.data.local.entity.WorkoutProgramEntity
         HealthNoteEntity::class,
         ReportEntity::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

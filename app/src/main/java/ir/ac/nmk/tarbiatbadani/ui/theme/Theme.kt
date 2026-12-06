@@ -1,7 +1,9 @@
 package ir.ac.nmk.tarbiatbadani.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -11,57 +13,101 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.ac.nmk.tarbiatbadani.R
 
-// پالت ورزشی: سبز و آبی متوسط با نارنجی تاکیدی
-val SportGreen = Color(0xFF0E3B2E)
-val SportGreenMid = Color(0xFF1B6B4F)
-val SportMint = Color(0xFF7FD8BE)
-val SportMintSoft = Color(0xFFE3F4ED)
-val SportBlue = Color(0xFF2C7DA0)
-val SportOrange = Color(0xFFF6B93B)
-val SportRed = Color(0xFFD64545)
-val SurfaceSoft = Color(0xFFF5F8F6)
+/**
+ * سیستم طراحی «آرنا» — کبالت عمیق برای اقدام اصلی، تیل برای تأیید،
+ * کهربایی سوخته برای هشدار و لیمویی روشن فقط به‌عنوان لهجه.
+ */
+val ArenaCobalt = Color(0xFF1F3CC4)
+val ArenaCobaltDeep = Color(0xFF0F1E6E)
+val ArenaPeriwinkle = Color(0xFFDCE3FF)
+val ArenaPeriwinkleSoft = Color(0xFFEFF2FF)
+val ArenaTeal = Color(0xFF0B7A68)
+val ArenaTealSoft = Color(0xFFCFF5EC)
+val ArenaAmber = Color(0xFFB45309)
+val ArenaAmberSoft = Color(0xFFFFE6CF)
+val ArenaLime = Color(0xFFC9F24D)
+val ArenaInk = Color(0xFF10121C)
+val ArenaCanvas = Color(0xFFF4F5FA)
+val ArenaDarkCanvas = Color(0xFF080A12)
+val ArenaDarkSurface = Color(0xFF11141F)
+val ArenaDanger = Color(0xFFBE2F2F)
+
+// ---- سازگاری با کدهای قدیمی: نام‌های قبلی به پالت جدید نگاشت می‌شوند ----
+val SportGreen = ArenaCobaltDeep
+val SportGreenMid = ArenaCobalt
+val SportMint = ArenaPeriwinkle
+val SportMintSoft = ArenaPeriwinkleSoft
+val SportBlue = ArenaTeal
+val SportOrange = ArenaAmber
+val SportRed = ArenaDanger
+val SurfaceSoft = ArenaCanvas
 
 private val LightColors = lightColorScheme(
-    primary = SportGreenMid,
+    primary = ArenaCobalt,
     onPrimary = Color.White,
-    primaryContainer = SportMintSoft,
-    onPrimaryContainer = SportGreen,
-    secondary = SportBlue,
+    primaryContainer = ArenaPeriwinkle,
+    onPrimaryContainer = ArenaCobaltDeep,
+    secondary = ArenaTeal,
     onSecondary = Color.White,
-    tertiary = SportOrange,
-    onTertiary = Color(0xFF3A2A00),
-    background = SurfaceSoft,
-    onBackground = Color(0xFF16211C),
+    secondaryContainer = ArenaTealSoft,
+    onSecondaryContainer = Color(0xFF00332C),
+    tertiary = ArenaAmber,
+    onTertiary = Color.White,
+    tertiaryContainer = ArenaAmberSoft,
+    onTertiaryContainer = Color(0xFF3A1400),
+    background = ArenaCanvas,
+    onBackground = ArenaInk,
     surface = Color.White,
-    onSurface = Color(0xFF16211C),
-    surfaceVariant = Color(0xFFE6EEEA),
-    onSurfaceVariant = Color(0xFF44544C),
-    outline = Color(0xFF9AA8A1),
-    error = SportRed,
+    onSurface = ArenaInk,
+    surfaceVariant = Color(0xFFE9EBF5),
+    onSurfaceVariant = Color(0xFF4C5265),
+    outline = Color(0xFF8B90A6),
+    outlineVariant = Color(0xFFD6D9E6),
+    error = Color(0xFFB3261E),
     onError = Color.White,
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
+    surfaceTint = ArenaCobalt,
+    inverseSurface = Color(0xFF2C3040),
+    inverseOnSurface = Color(0xFFF1F2F8),
+    inversePrimary = Color(0xFFB8C4FF),
+    scrim = Color(0xFF000000),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = SportMint,
-    onPrimary = Color(0xFF00382A),
-    primaryContainer = Color(0xFF0F4C3A),
-    onPrimaryContainer = SportMintSoft,
-    secondary = Color(0xFF8FC9E4),
-    onSecondary = Color(0xFF00344A),
-    tertiary = SportOrange,
-    onTertiary = Color(0xFF3A2A00),
-    background = Color(0xFF0B1512),
-    onBackground = Color(0xFFE3EAE6),
-    surface = Color(0xFF12201B),
-    onSurface = Color(0xFFE3EAE6),
-    surfaceVariant = Color(0xFF22302A),
-    onSurfaceVariant = Color(0xFFB8C6C0),
-    outline = Color(0xFF7C8B84),
-    error = Color(0xFFFF8A80),
-    onError = Color(0xFF3B0907),
+    primary = Color(0xFFB3C0FF),
+    onPrimary = Color(0xFF00175E),
+    primaryContainer = Color(0xFF1B2F9E),
+    onPrimaryContainer = Color(0xFFDDE2FF),
+    secondary = Color(0xFF6FDCC7),
+    onSecondary = Color(0xFF003730),
+    secondaryContainer = Color(0xFF005045),
+    onSecondaryContainer = Color(0xFFC5F6EC),
+    tertiary = Color(0xFFFFB68F),
+    onTertiary = Color(0xFF3D1400),
+    tertiaryContainer = Color(0xFF5C2A00),
+    onTertiaryContainer = Color(0xFFFFDBCA),
+    background = ArenaDarkCanvas,
+    onBackground = Color(0xFFE6E9F4),
+    surface = ArenaDarkSurface,
+    onSurface = Color(0xFFE6E9F4),
+    surfaceVariant = Color(0xFF1E2230),
+    onSurfaceVariant = Color(0xFFAEB3C7),
+    outline = Color(0xFF757B90),
+    outlineVariant = Color(0xFF2C3142),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    surfaceTint = Color(0xFFB3C0FF),
+    inverseSurface = Color(0xFFE6E9F4),
+    inverseOnSurface = Color(0xFF11141F),
+    inversePrimary = ArenaCobalt,
+    scrim = Color(0xFF000000),
 )
 
 private val Vazir = FontFamily(
@@ -78,8 +124,8 @@ private fun Typography.withFont(family: FontFamily): Typography = copy(
     headlineMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 26.sp),
     headlineSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 22.sp),
     titleLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-    titleMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 16.sp),
-    titleSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 14.sp),
+    titleMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 17.sp),
+    titleSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 15.sp),
     bodyLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 16.sp),
     bodyMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 14.sp),
     bodySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 12.sp),
@@ -90,6 +136,14 @@ private fun Typography.withFont(family: FontFamily): Typography = copy(
 
 private val AppTypography = Typography().withFont(Vazir)
 
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
+)
+
 @Composable
 fun FitnessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -98,6 +152,7 @@ fun FitnessTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = AppTypography,
+        shapes = AppShapes,
         content = content,
     )
 }

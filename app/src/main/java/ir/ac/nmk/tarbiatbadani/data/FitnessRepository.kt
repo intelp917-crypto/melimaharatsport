@@ -2,6 +2,7 @@ package ir.ac.nmk.tarbiatbadani.data
 
 import ir.ac.nmk.tarbiatbadani.data.local.AppDatabase
 import ir.ac.nmk.tarbiatbadani.data.local.entity.AttendanceEntity
+import ir.ac.nmk.tarbiatbadani.data.local.entity.CustomTestEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.ExerciseEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.GroupEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.HealthNoteEntity
@@ -192,6 +193,43 @@ class FitnessRepository @Inject constructor(
     }
 
     suspend fun deleteResult(id: Long) = testDao.deleteResult(id)
+
+    // ---------------- آزمون‌های سفارشی مربی ----------------
+
+    fun customTests(): Flow<List<CustomTestEntity>> = testDao.observeCustomTests()
+
+    suspend fun customTestsOnce(): List<CustomTestEntity> = testDao.customTests()
+
+    suspend fun customTest(id: Long): CustomTestEntity? = testDao.customTest(id)
+
+    suspend fun saveCustomTest(test: CustomTestEntity): Long =
+        if (test.id == 0L) testDao.insertCustomTest(test) else {
+            testDao.updateCustomTest(test)
+            test.id
+        }
+
+    suspend fun deleteCustomTest(id: Long) = testDao.deleteCustomTest(id)
+
+    /** ثبت نتیجه‌ی یک آزمون سفارشی؛ با کد custom:<id> در تاریخچه‌ی آزمون‌ها می‌ماند. */
+    suspend fun addCustomResult(
+        profileId: Long,
+        test: CustomTestEntity,
+        value: Double,
+        date: String,
+        note: String = "",
+    ) {
+        testDao.insertResult(
+            TestResultEntity(
+                profileId = profileId,
+                testCode = customTestCode(test.id),
+                value = value,
+                dateJalali = date,
+                note = note.ifBlank { "آزمون سفارشی — ${test.title}" },
+            ),
+        )
+    }
+
+    fun customTestCode(id: Long): String = "custom:$id"
 
     fun results(profileId: Long): Flow<List<TestResultEntity>> = testDao.observeResults(profileId)
 

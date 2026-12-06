@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import ir.ac.nmk.tarbiatbadani.data.local.entity.CustomTestEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.ExerciseEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.ProgramItemEntity
 import ir.ac.nmk.tarbiatbadani.data.local.entity.StandardEntity
@@ -86,6 +87,25 @@ interface TestDao {
         "SELECT * FROM standards WHERE testCode = :code ORDER BY minAge ASC",
     )
     suspend fun standardsForTest(code: String): List<StandardEntity>
+
+    // ---- آزمون‌های سفارشی مربی ----
+    @Insert
+    suspend fun insertCustomTest(test: CustomTestEntity): Long
+
+    @Update
+    suspend fun updateCustomTest(test: CustomTestEntity)
+
+    @Query("DELETE FROM custom_tests WHERE id = :id")
+    suspend fun deleteCustomTest(id: Long)
+
+    @Query("SELECT * FROM custom_tests ORDER BY id ASC")
+    fun observeCustomTests(): Flow<List<CustomTestEntity>>
+
+    @Query("SELECT * FROM custom_tests ORDER BY id ASC")
+    suspend fun customTests(): List<CustomTestEntity>
+
+    @Query("SELECT * FROM custom_tests WHERE id = :id")
+    suspend fun customTest(id: Long): CustomTestEntity?
 }
 
 @Dao
@@ -102,10 +122,10 @@ interface ExerciseDao {
     @Query("DELETE FROM exercises WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM exercises ORDER BY category, name")
+    @Query("SELECT * FROM exercises ORDER BY isFavorite DESC, category, name")
     fun observeAll(): Flow<List<ExerciseEntity>>
 
-    @Query("SELECT * FROM exercises ORDER BY category, name")
+    @Query("SELECT * FROM exercises ORDER BY isFavorite DESC, category, name")
     suspend fun all(): List<ExerciseEntity>
 
     @Query("SELECT * FROM exercises WHERE id = :id")

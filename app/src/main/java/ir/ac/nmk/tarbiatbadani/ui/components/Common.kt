@@ -59,12 +59,18 @@ fun SectionCard(
     content: @Composable () -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                MaterialTheme.shapes.large,
+            ),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(18.dp)) {
             if (title != null) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -199,9 +205,14 @@ fun StatCard(
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
     Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.border(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            MaterialTheme.shapes.medium,
+        ),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(
@@ -248,7 +259,7 @@ fun ChoiceChips(
                 Modifier
                     .background(
                         if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceVariant,
+                        else MaterialTheme.colorScheme.surface,
                         RoundedCornerShape(30.dp),
                     )
                     .border(
@@ -282,10 +293,14 @@ fun ChoiceChips(
 @Composable
 fun RatingBadge(rating: Rating, modifier: Modifier = Modifier) {
     val (bg, fg) = when (rating) {
-        Rating.EXCELLENT -> SportMint to SportGreen
-        Rating.GOOD -> Color(0xFFD9EDF7) to Color(0xFF1B5E7E)
-        Rating.FAIR -> Color(0xFFFDECC8) to Color(0xFF7A5200)
-        Rating.POOR -> Color(0xFFFBE0E0) to SportRed
+        Rating.EXCELLENT -> MaterialTheme.colorScheme.secondaryContainer to
+            MaterialTheme.colorScheme.onSecondaryContainer
+        Rating.GOOD -> MaterialTheme.colorScheme.primaryContainer to
+            MaterialTheme.colorScheme.onPrimaryContainer
+        Rating.FAIR -> MaterialTheme.colorScheme.tertiaryContainer to
+            MaterialTheme.colorScheme.onTertiaryContainer
+        Rating.POOR -> MaterialTheme.colorScheme.errorContainer to
+            MaterialTheme.colorScheme.onErrorContainer
     }
     Box(
         modifier
@@ -301,7 +316,11 @@ fun ProgressPill(percent: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
             .background(
-                if (percent >= 75) SportMint else if (percent >= 40) SportOrange else SportRed,
+                when {
+                    percent >= 75 -> MaterialTheme.colorScheme.secondaryContainer
+                    percent >= 40 -> MaterialTheme.colorScheme.tertiaryContainer
+                    else -> MaterialTheme.colorScheme.errorContainer
+                },
                 RoundedCornerShape(20.dp),
             )
             .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -309,7 +328,11 @@ fun ProgressPill(percent: Int, modifier: Modifier = Modifier) {
         Text(
             "$percent٪",
             style = MaterialTheme.typography.labelSmall,
-            color = if (percent >= 40) SportGreen else Color.White,
+            color = when {
+                percent >= 75 -> MaterialTheme.colorScheme.onSecondaryContainer
+                percent >= 40 -> MaterialTheme.colorScheme.onTertiaryContainer
+                else -> MaterialTheme.colorScheme.onErrorContainer
+            },
             fontWeight = FontWeight.Bold,
         )
     }
@@ -319,7 +342,7 @@ fun ProgressPill(percent: Int, modifier: Modifier = Modifier) {
 fun LoadingBox(message: String = "در حال بارگذاری…") {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = SportGreenMid)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(10.dp))
             Text(message, style = MaterialTheme.typography.bodySmall)
         }

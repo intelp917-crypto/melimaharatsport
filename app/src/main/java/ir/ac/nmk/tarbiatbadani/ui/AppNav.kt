@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,6 +81,7 @@ private val coachTabs = listOf(
     TabItem("attendance", "حضور و غیاب", Icons.Default.Checklist),
     TabItem("students", "دانش‌آموزان", Icons.Default.Groups),
     TabItem("exam", "امتحان", Icons.Default.Assessment),
+    TabItem("exercises", "حرکات", Icons.Default.FitnessCenter),
     TabItem("reports", "گزارش‌ها", Icons.Default.Insights),
 )
 
@@ -94,10 +96,20 @@ fun MainNavigation(state: AppState, appViewModel: AppViewModel) {
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (isTabRoute) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                ) {
                     coachTabs.forEach { tab ->
                         NavigationBarItem(
                             selected = route == tab.route,
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                             onClick = {
                                 navController.navigate(tab.route) {
                                     popUpTo("attendance") { saveState = true }
@@ -195,7 +207,7 @@ fun MainNavigation(state: AppState, appViewModel: AppViewModel) {
                 )
             }
             composable("exercises") {
-                ExerciseBankScreen(onBack = { navController.popBackStack() })
+                ExerciseBankScreen()
             }
             composable("programs") {
                 ProgramsScreen(

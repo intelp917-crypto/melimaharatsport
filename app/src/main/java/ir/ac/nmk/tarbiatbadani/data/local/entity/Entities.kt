@@ -1,5 +1,6 @@
 package ir.ac.nmk.tarbiatbadani.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -126,6 +127,27 @@ data class ExerciseEntity(
     val videoUrl: String? = null,
     val safetyNotes: String = "",
     val isCustom: Boolean = false,
+    /** دسته‌بندی دلخواه مربی؛ اگر خالی باشد از دسته‌ی استاندارد بالا استفاده می‌شود */
+    val customCategory: String? = null,
+    /** ابزار لازم، مثلاً «دمبل ۲ کیلویی» یا «طناب» */
+    val equipment: String? = null,
+    /** پیش‌فرض مربی برای ساخت سریع برنامه */
+    val defaultSets: Int? = null,
+    val defaultReps: String? = null,
+    val defaultRestSeconds: Int? = null,
+    @ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false,
+)
+
+/** آزمون سفارشی که مربی خودش می‌سازد (هر عنوان، واحد و جهت امتیازدهی) */
+@Entity(tableName = "custom_tests")
+data class CustomTestEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val unit: String,
+    /** true یعنی عدد بزرگ‌تر بهتر است (مثل تعداد)، false یعنی کمتر بهتر است (مثل زمان) */
+    val higherIsBetter: Boolean = true,
+    val methodology: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
 )
 
 /** برنامه‌ی تمرینی (فردی یا گروهی) */

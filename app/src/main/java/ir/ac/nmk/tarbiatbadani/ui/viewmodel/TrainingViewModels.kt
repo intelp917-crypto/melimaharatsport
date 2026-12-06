@@ -28,10 +28,20 @@ import javax.inject.Inject
 data class ExerciseBankState(
     val loading: Boolean = true,
     val exercises: List<ExerciseEntity> = emptyList(),
-    val category: ExerciseCategory? = null,
+    val categoryFilter: String? = null,
+    val favoritesOnly: Boolean = false,
     val query: String = "",
     val message: String? = null,
-)
+) {
+    /** همه‌ی برچسب‌های دسته: دسته‌های استاندارد + دسته‌های دلخواه مربی */
+    fun categories(): List<String> =
+        ExerciseCategory.entries.map { it.label } +
+            exercises.mapNotNull { it.customCategory?.trim()?.ifBlank { null } }.distinct()
+
+    /** برچسب نمایشی هر حرکت: دسته‌ی دلخواه اگر ثبت شده باشد */
+    fun labelOf(exercise: ExerciseEntity): String =
+        exercise.customCategory?.trim()?.ifBlank { null } ?: exercise.category.label
+}
 
 @HiltViewModel
 class ExerciseBankViewModel @Inject constructor(
@@ -49,49 +59,77 @@ class ExerciseBankViewModel @Inject constructor(
         }
     }
 
-    fun setCategory(category: ExerciseCategory?) = _state.update { it.copy(category = category) }
+    fun setCategory(label: String?) = _state.update { it.copy(categoryFilter = label) }
+    fun setFavoritesOnly(value: Boolean) = _state.update { it.copy(favoritesOnly = value) }
     fun setQuery(query: String) = _state.update { it.copy(query = query) }
     fun clearMessage() = _state.update { it.copy(message = null) }
 
-    fun save(
-        name: String,
-        category: ExerciseCategory,
-        description: String,
-        muscles: String,
-        difficulty: Difficulty,
-        safetyNotes: String,
-        videoUrl: String,
-        imagePath: String?,
-    ) {
-        if (name.isBlank()) {
+    fun labelOf(exercise: ExerciseEntity): String =
+        exercise.customCategory?.trim()?.ifBlank { null } ?: exercise.category.label
+
+    /** ذخیره‌ی حرکت جدید یا ویرایش حرکت موجود (هر حرکتی، حتی حرکات پیش‌فرض) */
+    fun save(exercise: ExerciseEntity) {
+        if (exercise.name.isBlank()) {
             _state.update { it.copy(message = "نام حرکت را وارد کنید.") }
             return
         }
         viewModelScope.launch {
             repository.saveExercise(
-                ExerciseEntity(
-                    name = name.trim(), category = category, description = description,
-                    muscles = muscles, difficulty = difficulty, safetyNotes = safetyNotes,
-                    videoUrl = videoUrl.ifBlank { null }, imagePath = imagePath, isCustom = true,
+                exercise.copy(
+                    name = exercise.name.trim(),
+                    description = exercise.description.trim(),
+                    muscles = exercise.muscles.trim(),
+                    safetyNotes = exercise.safetyNotes.trim(),
+                    customCategory = exercise.customCategory?.trim()?.ifBlank { null },
+                    equipment = exercise.equipment?.trim()?.ifBlank { null },
+                    videoUrl = exercise.videoUrl?.trim()?.ifBlank { null },
+                    isCustom = exercise.id == 0L || exercise.isCustom,
                 ),
             )
-            _state.update { it.copy(message = "حرکت جدید به بانک اضافه شد.") }
+            _state.update {
+                it.copy(message = if (exercise.id == 0L) "حرکت جدید به بانک اضافه شد." else "حرکت ویرایش شد.")
+            }
+        }
+    }
+
+    fun toggleFavorite(exercise: ExerciseEntity) {
+        viewModelScope.launch { repository.saveExercise(exercise.copy(isFavorite = !exercise.isFavorite)) }
+    }
+
+    fun duplicate(exercise: ExerciseEntity) {
+        viewModelScope.launch {
+            repository.saveExercise(
+                exercise.copy(
+                    id = 0,
+                    name = "${exercise.name} (کپی)",
+                    isCustom = true,
+                    isFavorite = false,
+                ),
+            )
+            _state.update { it.copy(message = "یک نسخه‌ی قابل ویرایش ساخته شد.") }
         }
     }
 
     fun delete(id: Long) {
-        viewModelScope.launch { repository.deleteExercise(id) }
+        viewModelScope.launch {
+            repository.deleteExercise(id)
+            _state.update { it.copy(message = "حرکت حذف شد.") }
+        }
     }
 
     fun filtered(): List<ExerciseEntity> {
         val current = _state.value
         return current.exercises.filter { exercise ->
-            (current.category == null || exercise.category == current.category) &&
-                (current.query.isBlank() ||
-                    exercise.name.contains(current.query, ignoreCase = true) ||
-                    exercise.muscles.contains(current.query, ignoreCase = true) ||
-                    exercise.description.contains(current.query, ignoreCase = true))
-        }
+            (current.categoryFilter == null || labelOf(exercise) == current.categoryFilter) &&
+                (!current.favoritesOnly || exercise.isFavorite) &&
+                (
+                    current.query.isBlank() ||
+                        exercise.name.contains(current.query, ignoreCase = true) ||
+                        exercise.muscles.contains(current.query, ignoreCase = true) ||
+                        exercise.description.contains(current.query, ignoreCase = true) ||
+                        (exercise.equipment ?: "").contains(current.query, ignoreCase = true)
+                    )
+        }.sortedWith(compareByDescending<ExerciseEntity> { it.isFavorite }.thenBy { it.name })
     }
 }
 

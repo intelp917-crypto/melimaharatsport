@@ -40,8 +40,11 @@ import kotlinx.coroutines.delay
  * برای دراز و نشست. در پایان با ویبره اطلاع می‌دهد و کاملاً آفلاین است.
  */
 @Composable
-fun TestTimerDialog(type: TestType, onDismiss: () -> Unit) {
+fun TestTimerDialog(type: TestType?, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val title = type?.title ?: "آزمون آزاد"
+    val unit = type?.unit ?: "—"
+    val methodology = type?.methodology ?: "تایمر آزاد برای هر آزمونی که خودت تعریف کرده‌ای."
     val defaultCountdown = when (type) {
         TestType.SIT_UP -> 60
         TestType.BALANCE_STORK -> 60
@@ -78,26 +81,26 @@ fun TestTimerDialog(type: TestType, onDismiss: () -> Unit) {
             running = false
             onDismiss()
         },
-        title = { Text("تایمر — ${type.title}") },
+        title = { Text("تایمر — $title") },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(SportMint, RoundedCornerShape(18.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp))
                         .padding(vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text,
                         style = MaterialTheme.typography.displaySmall,
-                        color = SportGreen,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         if (target > 0) "شمارش معکوس" else "کرنومتر",
                         style = MaterialTheme.typography.labelSmall,
-                        color = SportGreen,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 Spacer(Modifier.height(14.dp))
@@ -114,7 +117,7 @@ fun TestTimerDialog(type: TestType, onDismiss: () -> Unit) {
                                 color = if ((preset == 0 && target == 0L) ||
                                     (preset > 0 && target == preset * 1000L)
                                 ) {
-                                    SportGreen
+                                    MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
@@ -123,7 +126,7 @@ fun TestTimerDialog(type: TestType, onDismiss: () -> Unit) {
                     }
                 }
                 Text(
-                    "واحد: ${type.unit} • روش: ${type.methodology.take(70)}…",
+                    "واحد: $unit • روش: ${methodology.take(70)}…",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -134,12 +137,12 @@ fun TestTimerDialog(type: TestType, onDismiss: () -> Unit) {
                 TextButton(onClick = {
                     running = !running
                 }) {
-                    Text(if (running) "توقف" else "شروع", color = SportGreen)
+                    Text(if (running) "توقف" else "شروع", color = MaterialTheme.colorScheme.primary)
                 }
                 TextButton(onClick = {
                     running = false
                     elapsed = 0
-                }) { Text("صفر", color = SportOrange) }
+                }) { Text("صفر", color = MaterialTheme.colorScheme.tertiary) }
             }
         },
         dismissButton = {

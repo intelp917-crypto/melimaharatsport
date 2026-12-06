@@ -122,17 +122,44 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Column {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.secondary,
+                                ),
+                            ),
+                            RoundedCornerShape(24.dp),
+                        )
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                ) {
                     Text(
                         "سلام ${coachName.ifBlank { "مربی" }}",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary,
                     )
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         JalaliDate.pretty(JalaliDate.today()) +
                             if (state.className.isNotBlank()) " • ${state.className}" else "",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "همه از پیش حاضرند؛ فقط استثناها را لمس کن",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
+                        modifier = Modifier
+                            .background(
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.14f),
+                                RoundedCornerShape(20.dp),
+                            )
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
             }
